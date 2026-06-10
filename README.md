@@ -1,4 +1,4 @@
-# Resilient State Machine Replication using Raft & PBFT Concepts
+# Resilient Distributed System Replication.
 
 ## Overview
 
