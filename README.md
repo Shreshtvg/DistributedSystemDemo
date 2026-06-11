@@ -1,51 +1,71 @@
-# Resilient Distributed System Replication.
+# Resilient State Machine Replication using Paxos & PBFT Concepts
 
-## Overview
+A Dockerized distributed consensus system that demonstrates fault-tolerant transaction replication, leader election, Byzantine fault detection, and real-time monitoring across multiple distributed nodes.
 
-This project demonstrates a Dockerized distributed consensus system capable of tolerating both crash faults and Byzantine faults using Python-based distributed nodes.
-
-The system implements:
-
-* Raft-inspired Leader Election
-* Quorum-based Consensus
-* State Machine Replication
-* Log Replication
-* Heartbeat Monitoring
-* Automatic Failover Recovery
-* Byzantine Fault Detection
-* Dockerized Multi-node Deployment
-* Chaos Testing
-
-The goal is to maintain consistent replicated state across all nodes even during node failures or malicious message injection.
+This project simulates how modern distributed systems maintain consistency and availability even when nodes fail or malicious actors attempt to inject invalid data.
 
 ---
 
-# Project Architecture
+## Features
+
+* Multi-node distributed architecture
+* Leader-based consensus
+* Heartbeat monitoring
+* Automatic leader election
+* Transaction replication
+* State machine replication
+* Byzantine attack simulation
+* Byzantine message detection
+* Crash fault tolerance
+* Chaos testing
+* Real-time monitoring dashboard
+* Centralized cluster logging
+* Dockerized deployment
+* RSA cryptographic signatures
+
+---
+
+## Architecture
 
 ```text
-                     CLIENT
-                        |
-                        v
+                    Client
+                       |
+                       v
 
-                +---------------+
-                |    LEADER     |
-                +---------------+
-                  /     |      \
+                +-------------+
+                |   Leader    |
+                +-------------+
+                  /    |    \
 
-                 /      |       \
+                 /     |     \
 
-                v       v        v
+                v      v      v
 
-            FOLLOWER FOLLOWER FOLLOWER
+             Node2  Node3  Node4
 
-                     ^
-                     |
-               ADVERSARY
+                       ^
+                       |
+                 Adversary
+
 ```
 
 ---
 
-# Project Structure
+## Technology Stack
+
+* Python 3.10
+* Docker
+* Docker Compose
+* FastAPI
+* TCP Socket Programming
+* Cryptography
+* PowerShell / WSL
+* HTML
+* JavaScript
+
+---
+
+## Project Structure
 
 ```text
 DistributedSystem/
@@ -53,679 +73,173 @@ DistributedSystem/
 ├── node.py
 ├── client.py
 ├── adversary.py
-├── requirements.txt
-├── Dockerfile
+├── crypto_utils.py
+├── dashboard.py
 ├── docker-compose.yml
+├── start_all.ps1
+├── stop_all.ps1
 ├── chaos.ps1
+├── requirements.txt
+├── logs/
+│   ├── cluster.log
+│   ├── cluster_state.json
+│   └── current_leader.txt
 │
-└── logs/
-    ├── cluster.log
-    └── cluster_state.json
+└── templates/
+    └── index.html
 ```
 
 ---
 
-# Technologies Used
+## Installation
 
-* Python 3.10
-* Docker
-* TCP Socket Programming
-* Multithreading
+Clone the repository:
+
+```bash
+git clone <repository-url>
+cd DistributedSystem
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
 
 ---
 
-# How to Run
+## Running the Project
 
-## Step 1: Build and Start the Cluster
-
-Open PowerShell:
+### Start Everything
 
 ```powershell
-docker compose down -v
-docker compose build --no-cache
-docker compose up
+.\start_all.ps1
 ```
 
-Expected:
+This automatically starts:
 
-```text
-NODE 1 -> Leader
-NODE 2 -> Follower
-NODE 3 -> Follower
-NODE 4 -> Follower
-```
+* Docker Cluster
+* Client Transaction Generator
+* Byzantine Adversary
+* Dashboard Backend
+* Browser Dashboard
+* Chaos Testing
 
 ---
 
-## Step 2: Start Client
-
-Open another PowerShell window:
+### Stop Everything
 
 ```powershell
-python client.py
+.\stop_all.ps1
 ```
 
-Example Output:
+---
+
+## Dashboard
+
+Open:
 
 ```text
-Sent: {'sender': 'Alice', 'receiver': 'Bob', 'amount': 56}
-Sent: {'sender': 'Alice', 'receiver': 'Bob', 'amount': 90}
+http://localhost:8000
 ```
 
 ---
 
-## Step 3: Monitor Logs
+## Dashboard Features
 
-Open another PowerShell window:
+The dashboard provides real-time visibility into the cluster:
 
-```powershell
-Get-Content .\logs\cluster.log -Wait
-```
+### Cluster Metrics
 
-This displays all cluster activity in real time.
+* Current Leader
+* Total Transactions
+* Byzantine Attacks
+* Leader Elections
+
+### Cluster Health
+
+* Node1 Status
+* Node2 Status
+* Node3 Status
+* Node4 Status
+
+### Transaction Monitoring
+
+Displays all committed transactions replicated across the cluster.
+
+### Live Logs
+
+Streams:
+
+* Heartbeats
+* Elections
+* Replication Events
+* Commit Events
+* Byzantine Events
 
 ---
 
-## Step 4: Run Byzantine Attacker
+## Chaos Testing
 
-Open another PowerShell window:
+Chaos testing continuously injects failures into the cluster.
 
-```powershell
-python adversary.py
-```
-
-Expected:
+### Behavior
 
 ```text
-Injected Byzantine message
-```
-
-Cluster logs:
-
-```text
-BYZANTINE ATTACK DETECTED
-MESSAGE REJECTED
-```
-
----
-
-## Step 5: Simulate Leader Failure
-
-Open another PowerShell window:
-
-```powershell
-docker stop node1
-```
-
-Expected:
-
-```text
-LEADER TIMEOUT DETECTED
-NEW LEADER ELECTED -> NODE 2
-```
-
----
-
-## Step 6: Recover Failed Node
-
-```powershell
-docker start node1
-```
-
-Node rejoins the cluster as a follower.
-
----
-
-# How the System Works
-
----
-
-# 1. State Machine Replication
-
-State Machine Replication is the core concept behind the project.
-
-Every node maintains an identical copy of the system state.
-
-Example:
-
-```json
-[
-    {
-        "sender":"Alice",
-        "receiver":"Bob",
-        "amount":50
-    }
-]
-```
-
-The state is stored in:
-
-```python
-state_machine = []
-```
-
-Whenever a transaction commits:
-
-```python
-state_machine.append(tx)
-```
-
-All healthy nodes eventually contain the same state.
-
----
-
-# 2. Leader-Follower Architecture
-
-The cluster uses a leader-follower architecture.
-
-Initially:
-
-```text
-Node1 -> Leader
-Node2 -> Follower
-Node3 -> Follower
-Node4 -> Follower
-```
-
-The leader is responsible for:
-
-* Receiving client requests
-* Replicating transactions
-* Coordinating consensus
-
-Followers:
-
-* Store replicated logs
-* Acknowledge transactions
-* Monitor leader health
-
----
-
-# 3. Heartbeats
-
-The leader periodically sends heartbeat messages.
-
-Code:
-
-```python
-send_heartbeats()
-```
-
-Message:
-
-```json
-{
-    "type":"heartbeat",
-    "leader":1
-}
-```
-
-Purpose:
-
-* Inform followers that the leader is alive
-* Prevent unnecessary elections
-
-Heartbeat interval:
-
-```python
-HEARTBEAT_INTERVAL = 2
-```
-
-seconds.
-
----
-
-# 4. Failure Detection
-
-Followers track the last heartbeat received.
-
-Code:
-
-```python
-last_heartbeat = time.time()
-```
-
-If no heartbeat is received within:
-
-```python
-HEARTBEAT_TIMEOUT = 8
-```
-
-seconds, the leader is considered failed.
-
-Code:
-
-```python
-monitor_leader()
-```
-
----
-
-# 5. Leader Election
-
-When the leader fails:
-
-```text
-Node1 crashes
-```
-
-followers begin an election.
-
-Code:
-
-```python
-start_election()
-```
-
-The algorithm finds all active nodes and selects a new leader.
-
-Example:
-
-```text
-Alive Nodes:
-Node2
-Node3
-Node4
-```
-
-Result:
-
-```text
-NEW LEADER ELECTED -> NODE 2
-```
-
-This is inspired by Raft leader election.
-
----
-
-# 6. Log Replication
-
-The leader does not commit transactions immediately.
-
-Instead, it first replicates them to followers.
-
-Code:
-
-```python
-replicate_transaction()
-```
-
-Transaction:
-
-```json
-{
-    "id":"TX123",
-    "tx":{
-        "sender":"Alice",
-        "receiver":"Bob",
-        "amount":50
-    }
-}
-```
-
-Sent using:
-
-```json
-{
-    "type":"append_entries",
-    "entry":entry
-}
-```
-
-Followers store:
-
-```python
-log_entries.append(entry)
-```
-
-This creates a replicated transaction log.
-
----
-
-# 7. Consensus
-
-The leader must obtain acknowledgements before committing.
-
-Followers reply:
-
-```text
-ACK
-```
-
-Leader counts votes:
-
-```python
-votes += 1
-```
-
-Example:
-
-```text
-Leader = 1 Vote
-Node2 = ACK
-Node3 = ACK
-Node4 = ACK
-```
-
-Total:
-
-```text
-4 Votes
-```
-
----
-
-# 8. Quorum-Based Commit
-
-The transaction is committed only if a majority agrees.
-
-Code:
-
-```python
-if votes >= 3:
-```
-
-For a 4-node cluster:
-
-```text
-Majority = 3
-```
-
-This ensures consistency even if some nodes fail.
-
----
-
-# 9. Commit Phase
-
-After quorum is reached:
-
-```python
-state_machine.append(tx)
-```
-
-Transaction becomes permanent.
-
-Log:
-
-```text
-COMMITTED TX
-```
-
----
-
-# 10. Byzantine Fault Detection
-
-A malicious node may attempt to inject fake transactions.
-
-Example:
-
-```json
-{
-    "id":"HACK"
-}
-```
-
-Detection:
-
-```python
-if entry["id"] == "HACK":
-```
-
-Result:
-
-```text
-BYZANTINE ATTACK DETECTED
-MESSAGE REJECTED
-```
-
-This demonstrates PBFT-inspired Byzantine fault handling.
-
----
-
-## Security & Cryptographic Validation
-
-To demonstrate Byzantine fault tolerance concepts, the project includes RSA-based digital signatures.
-
-Digital signatures ensure that messages:
-
-* Are sent by a trusted node
-* Have not been modified in transit
-* Can be verified by other nodes
-* Cannot be forged by malicious participants
-
----
-
-### RSA Key Generation
-
-Each node generates an RSA key pair:
-
-```python
-private_key = rsa.generate_private_key(
-    public_exponent=65537,
-    key_size=2048
-)
-
-public_key = private_key.public_key()
-```
-
-The key pair consists of:
-
-| Key         | Purpose                                  |
-| ----------- | ---------------------------------------- |
-| Private Key | Used to sign messages                    |
-| Public Key  | Used by other nodes to verify signatures |
-
----
-
-### Message Signing
-
-Before sending a transaction, a node can create a digital signature:
-
-```python
-signature = private_key.sign(
-    message.encode(),
-    padding.PKCS1v15(),
-    hashes.SHA256()
-)
-```
-
-Process:
-
-```text
-Message
-   ↓
-SHA256 Hash
-   ↓
-Sign Using Private Key
-   ↓
-Digital Signature
-```
-
-Example:
-
-```python
-signature = sign("Alice->Bob:50")
-```
-
----
-
-### Signature Verification
-
-Receiving nodes verify the signature using the sender's public key:
-
-```python
-public_key.verify(
-    signature,
-    message.encode(),
-    padding.PKCS1v15(),
-    hashes.SHA256()
-)
-```
-
-Process:
-
-```text
-Received Message
+Random Node Selected
         ↓
-Compute SHA256 Hash
+Node Stopped
         ↓
-Verify Using Public Key
+Leader Election Triggered
         ↓
-Valid or Invalid
-```
-
----
-
-### Byzantine Attack Protection
-
-Without signatures:
-
-```text
-Attacker → Fake Transaction
+Node Restarted
+        ↓
+Cluster Recovery
 ```
 
 Example:
 
-```json
-{
-  "sender": "HACKER",
-  "receiver": "EVIL",
-  "amount": 9999999
-}
+```text
+CHAOS EVENT
+
+Stopping node3
+
+Starting node3
 ```
 
-A node may incorrectly accept the transaction.
+This validates fault tolerance and recovery behavior.
 
-With digital signatures:
+---
+
+## Transaction Flow
+
+### Step 1
+
+Client submits a transaction:
 
 ```text
-Attacker
-   ↓
-Cannot generate valid signature
-   ↓
-Verification Fails
-   ↓
-Transaction Rejected
+Alice -> Bob : 50
 ```
 
-Expected logs:
+### Step 2
 
-```text
-BYZANTINE ATTACK DETECTED
-INVALID SIGNATURE
-MESSAGE REJECTED
-```
-
----
-
-### Security Benefits
-
-This mechanism provides:
-
-* Authentication
-* Integrity
-* Non-repudiation
-* Byzantine fault resistance
-
----
-
-### Relation to Real Systems
-
-Digital signatures are widely used in:
-
-* PBFT-based systems
-* Blockchain networks
-* TLS/SSL certificates
-* Secure distributed databases
-* Kubernetes control plane communications
-
----
-
-### Educational Value
-
-While this project implements a simplified validation model, it demonstrates the fundamental concept used in Byzantine Fault Tolerant distributed systems:
-
-> Nodes only accept messages that can be cryptographically verified, preventing malicious participants from corrupting the replicated state machine.
-
-```
-
-# 11. Docker Networking
-
-Each node runs inside an isolated Docker container.
-
-Containers:
-
-```text
-node1
-node2
-node3
-node4
-```
-
-Communication:
-
-```python
-PEERS = {
-    1: ("node1",5001),
-    2: ("node2",5002),
-    3: ("node3",5003),
-    4: ("node4",5004)
-}
-```
-
-Docker automatically resolves container names to IP addresses.
-
----
-
-# 12. Chaos Testing
-
-Leader failure is simulated using:
-
-```powershell
-docker stop node1
-```
-
-Recovery:
-
-```powershell
-docker start node1
-```
-
-Purpose:
-
-* Validate failover recovery
-* Validate leader election
-* Validate fault tolerance
-
----
-
-# Sample Transaction Flow
-
-## Client Sends Transaction
-
-```text
-Alice -> Bob : ₹50
-```
-
----
-
-## Leader Proposes Transaction
+Leader receives request:
 
 ```text
 PROPOSING TX
 ```
 
----
+### Step 3
 
-## Followers Replicate Log
+Followers replicate transaction:
 
 ```text
 RECEIVED LOG
 ```
 
----
+### Step 4
 
-## Followers Send ACK
+Followers acknowledge:
 
 ```text
 ACK FROM NODE 2
@@ -733,18 +247,9 @@ ACK FROM NODE 3
 ACK FROM NODE 4
 ```
 
----
+### Step 5
 
-## Quorum Achieved
-
-```text
-Votes = 4
-Majority = 3
-```
-
----
-
-## Transaction Committed
+Transaction commits:
 
 ```text
 COMMITTED TX
@@ -752,126 +257,145 @@ COMMITTED TX
 
 ---
 
-# Fault Tolerance Demonstration
+## Byzantine Fault Detection
 
-## Normal Operation
+The adversary injects malicious messages into the cluster.
+
+Example:
 
 ```text
-Node1 -> Leader
-Node2 -> Follower
-Node3 -> Follower
-Node4 -> Follower
+BYZANTINE ATTACK DETECTED
 ```
+
+Invalid requests are rejected and not committed.
 
 ---
 
-## Leader Failure
+## Leader Election
 
-```powershell
-docker stop node1
-```
-
-Logs:
+When a leader becomes unavailable:
 
 ```text
 LEADER TIMEOUT DETECTED
+```
+
+A new leader is selected:
+
+```text
 NEW LEADER ELECTED -> NODE 2
 ```
 
----
-
-## Continued Processing
-
-Transactions continue through the new leader.
-
-The cluster remains operational.
+Cluster operation continues without interruption.
 
 ---
 
-# Algorithms Used
+## Logging
 
-## Raft-Inspired Leader Election
+### Cluster Logs
 
-Used for:
-
-* Heartbeat monitoring
-* Leader election
-* Failover recovery
-
-Functions:
-
-```python
-send_heartbeats()
-monitor_leader()
-start_election()
+```text
+logs/cluster.log
 ```
 
----
+Contains:
 
-## Quorum-Based Consensus
+* Heartbeats
+* Elections
+* Replication Events
+* Commit Events
+* Attack Events
 
-Used for transaction commits.
+### Replicated State
 
-Function:
-
-```python
-replicate_transaction()
+```text
+logs/cluster_state.json
 ```
 
-Rule:
+Contains the replicated state machine.
 
-```python
-if votes >= 3
+### Current Leader
+
+```text
+logs/current_leader.txt
 ```
 
----
-
-## State Machine Replication
-
-Used for maintaining identical state across nodes.
-
-Function:
-
-```python
-state_machine.append(tx)
-```
+Stores the active leader used by the dashboard.
 
 ---
 
-## Log Replication
+## Example Demo Workflow
 
-Used for synchronizing transactions.
+### Start Cluster
 
-Function:
-
-```python
-append_entries
+```powershell
+.\start_all.ps1
 ```
+
+### Observe
+
+* Transaction Replication
+* Heartbeat Messages
+* State Synchronization
+
+### Observe Byzantine Attacks
+
+```text
+BYZANTINE ATTACK DETECTED
+```
+
+### Observe Node Failures
+
+```text
+Stopping node3
+```
+
+### Observe Recovery
+
+```text
+NEW LEADER ELECTED
+```
+
+### Observe Continued Operation
+
+Transactions continue committing even after failures.
 
 ---
 
-## PBFT-Inspired Byzantine Detection
+## Concepts Demonstrated
 
-Used for malicious transaction rejection.
+This project demonstrates:
 
-Code:
-
-```python
-if entry["id"] == "HACK"
-```
+* Distributed Systems
+* Consensus Protocols
+* State Machine Replication
+* Leader Election
+* Fault Tolerance
+* Byzantine Fault Handling
+* Replication
+* Chaos Engineering
+* Distributed Monitoring
+* Cryptographic Validation
 
 ---
 
-# Conclusion
+## Future Improvements
 
-This project demonstrates a distributed replicated state machine capable of maintaining consistency and availability during leader failures and malicious message injection.
+* Full Raft Consensus
+* RequestVote RPC
+* AppendEntries RPC
+* Persistent Log Recovery
+* Log Replay
+* Snapshotting
+* Full PBFT Prepare Phase
+* Full PBFT Commit Phase
+* Prometheus Metrics
+* Grafana Integration
+* Kubernetes Deployment
 
-The system combines:
+---
 
-* Raft-inspired leader election
-* Quorum-based consensus
-* State machine replication
-* Log replication
-* Byzantine fault detection
+## Author
 
-to provide a resilient distributed consensus platform suitable for studying distributed systems concepts.
+Shresht V G
+
+Fundamentals of Distributed Systems Assignment

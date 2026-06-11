@@ -35,6 +35,16 @@ last_heartbeat = time.time()
 # ----------------------------------
 
 Path("logs").mkdir(exist_ok=True)
+leader_file = "logs/current_leader.txt"
+
+if not os.path.exists(leader_file):
+    with open(
+        leader_file,
+        "w",
+        encoding="utf-8"
+    ) as f:
+        f.write("1")
+
 
 log_lock = threading.Lock()
 
@@ -112,7 +122,10 @@ def start_election():
 
     global leader_id
 
-    log("LEADER TIMEOUT DETECTED", Fore.YELLOW)
+    log(
+        "LEADER TIMEOUT DETECTED",
+        Fore.YELLOW
+    )
 
     alive_nodes = []
 
@@ -137,7 +150,19 @@ def start_election():
 
     leader_id = min(alive_nodes)
 
-    log(f"NEW LEADER ELECTED -> NODE {leader_id}", Fore.MAGENTA)
+    # NEW
+    with open(
+        "logs/current_leader.txt",
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        f.write(str(leader_id))
+
+    log(
+        f"NEW LEADER ELECTED -> NODE {leader_id}",
+        Fore.MAGENTA
+    )
 
 
 def monitor_leader():
@@ -242,6 +267,8 @@ def handle(conn):
         # ----------------------
 
         if mtype == "heartbeat":
+            with open("logs/current_leader.txt","w",encoding="utf-8") as f:
+                f.write(str(msg["leader"]))
 
             last_heartbeat = time.time()
 
@@ -340,6 +367,13 @@ def server():
 # ----------------------------------
 
 if NODE_ID == 1:
+    with open(
+        "logs/current_leader.txt",
+        "w",
+        encoding="utf-8"
+        ) as f:
+
+        f.write("1")
 
     log("INITIAL LEADER", Fore.MAGENTA)
 
